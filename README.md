@@ -35,6 +35,20 @@ The NSE integrations cover the trading calendar and bhavcopy price history. Poin
 python -m unittest discover -s tests -v
 ```
 
+## Running the strategy
+
+Backtest with local CSV inputs:
+
+```bash
+python scripts/run_mqvlv_index.py --mode backtest --universe-csv data/universe.csv --fundamentals-csv data/fundamentals.csv --prices-csv data/prices.csv --start-date 2008-01-01 --end-date 2026-03-08
+```
+
+Daily run with local PIT inputs and NSE price/calendar fetch:
+
+```bash
+python scripts/run_mqvlv_index.py --mode daily --universe-csv data/universe.csv --fundamentals-csv data/fundamentals.csv
+```
+
 ## Notes
 
 - The NSE integrations were implemented against public endpoints and archive URL patterns, but not executed here because the workspace has no network access.
