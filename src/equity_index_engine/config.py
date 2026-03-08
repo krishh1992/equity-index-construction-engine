@@ -15,7 +15,7 @@ class MQVLvStrategyConfig:
     universe: str = "NIFTY500"
     selection_count: int = 10
     candidate_count_per_factor: int = 25
-    start_date: date = date(2008, 1, 1)
+    start_date: date = date(2018, 1, 1)
     base_level: float = 1000.0
     review_lookback_buffer_days: int = 400
     review_business_day: int = 5

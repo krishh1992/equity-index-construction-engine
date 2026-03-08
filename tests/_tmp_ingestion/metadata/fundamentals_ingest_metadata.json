@@ -1,0 +1,7 @@
+{
+  "manifest_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\metadata\\fundamentals_ingest_manifest.csv",
+  "downloaded_files": [
+    "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\raw\\fundamentals\\downloads\\RELIANCE\\2024-12-31\\financial_results\\2024-12-31_test_fundamentals.csv"
+  ],
+  "extracted_tables": []
+}

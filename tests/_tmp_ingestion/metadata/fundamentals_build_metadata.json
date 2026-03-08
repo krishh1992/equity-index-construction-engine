@@ -1,0 +1,13 @@
+{
+  "source_dir": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\raw\\fundamentals",
+  "files": [
+    "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\raw\\fundamentals\\downloads\\RELIANCE\\2024-12-31\\financial_results\\2024-12-31_test_fundamentals.csv",
+    "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\raw\\fundamentals\\extracted\\RELIANCE\\2024-12-31\\financial_results\\2024-12-31_test_ixbrl_table01.csv"
+  ],
+  "skipped_files": {
+    "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\raw\\fundamentals\\extracted\\RELIANCE\\2024-12-31\\financial_results\\2024-12-31_test_ixbrl_table01.csv": "Could not find a symbol column in 2024-12-31_test_ixbrl_table01.csv"
+  },
+  "rows": 1,
+  "output_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\processed\\fundamentals.csv",
+  "latest_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\processed\\fundamentals_latest.csv"
+}

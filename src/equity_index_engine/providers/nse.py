@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from io import BytesIO, StringIO
+import os
 from pathlib import Path
-from urllib.error import HTTPError
+import socket
+import time
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 import json
 import pandas as pd
@@ -26,7 +29,27 @@ class NseHttpClient:
     }
 
     def __init__(self) -> None:
-        self._opener = build_opener()
+        self._opener = self._build_opener()
+        self._throttle_seconds = float(os.environ.get("EQUITY_INDEX_HTTP_DELAY_SECONDS", "3"))
+        self._last_request_at = 0.0
+        self._max_retries = max(1, int(os.environ.get("EQUITY_INDEX_HTTP_MAX_RETRIES", "4")))
+        self._retry_backoff_seconds = float(os.environ.get("EQUITY_INDEX_HTTP_RETRY_BACKOFF_SECONDS", "2"))
+        self._timeout_seconds = float(os.environ.get("EQUITY_INDEX_HTTP_TIMEOUT_SECONDS", "30"))
+
+    def _build_opener(self):
+        return build_opener()
+
+    def reset_session(self) -> None:
+        self._opener = self._build_opener()
+
+    def _throttle(self) -> None:
+        if self._throttle_seconds <= 0:
+            return
+        now = time.monotonic()
+        elapsed = now - self._last_request_at
+        remaining = self._throttle_seconds - elapsed
+        if remaining > 0:
+            time.sleep(remaining)
 
     def bootstrap_session(self) -> None:
         self.get_bytes("https://www.nseindia.com")
@@ -35,14 +58,47 @@ class NseHttpClient:
         headers = dict(self.BASE_HEADERS)
         if extra_headers:
             headers.update(extra_headers)
-        request = Request(url, headers=headers)
-        try:
-            return self._opener.open(request, timeout=30).read()
-        except HTTPError as exc:
-            if exc.code == 401:
-                self.bootstrap_session()
-                return self._opener.open(request, timeout=30).read()
-            raise
+        last_error: Exception | None = None
+
+        for attempt in range(1, self._max_retries + 1):
+            request = Request(url, headers=headers)
+            try:
+                self._throttle()
+                response = self._opener.open(request, timeout=self._timeout_seconds)
+                self._last_request_at = time.monotonic()
+                return response.read()
+            except HTTPError as exc:
+                last_error = exc
+                if exc.code == 404:
+                    raise
+                if exc.code in {401, 403} and attempt < self._max_retries:
+                    self.reset_session()
+                    self.bootstrap_session()
+                    self._sleep_before_retry(attempt)
+                    continue
+                if attempt < self._max_retries:
+                    self._sleep_before_retry(attempt)
+                    continue
+                raise
+            except (URLError, ConnectionResetError, TimeoutError, socket.timeout) as exc:
+                last_error = exc
+                if attempt >= self._max_retries:
+                    raise
+                self.reset_session()
+                try:
+                    self.bootstrap_session()
+                except Exception:
+                    pass
+                self._sleep_before_retry(attempt)
+
+        if last_error is not None:
+            raise last_error
+        raise RuntimeError(f"Failed to fetch {url}")
+
+    def _sleep_before_retry(self, attempt: int) -> None:
+        delay = max(self._retry_backoff_seconds, 0.0) * attempt
+        if delay > 0:
+            time.sleep(delay)
 
     def get_json(self, url: str) -> dict:
         payload = self.get_bytes(url, extra_headers={"accept": "application/json"})
@@ -106,6 +162,8 @@ class NseHolidayCalendarProvider(CalendarProvider):
 class NseBhavcopyPriceProvider(PriceProvider):
     cache_dir: str | Path = ".cache/nse/bhavcopy"
     corporate_actions: pd.DataFrame | None = None
+    strict_failures: bool = False
+    failed_downloads: list[dict[str, str]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.cache_dir = Path(self.cache_dir)
@@ -121,9 +179,25 @@ class NseBhavcopyPriceProvider(PriceProvider):
         start_date: date,
         end_date: date,
     ) -> pd.DataFrame:
+        self.failed_downloads = []
+        try:
+            self.http.bootstrap_session()
+        except Exception:
+            pass
         frames: list[pd.DataFrame] = []
         for trading_day in pd.bdate_range(start=start_date, end=end_date):
-            frame = self._load_bhavcopy(trading_day)
+            try:
+                frame = self._load_bhavcopy(trading_day)
+            except Exception as exc:
+                self.failed_downloads.append(
+                    {
+                        "date": trading_day.strftime("%Y-%m-%d"),
+                        "error": str(exc),
+                    }
+                )
+                if self.strict_failures:
+                    raise
+                continue
             if frame.empty:
                 continue
             frame = frame[frame["symbol"].isin(symbols)].copy()
@@ -156,9 +230,14 @@ class NseBhavcopyPriceProvider(PriceProvider):
                 return pd.DataFrame()
             raise
 
-        with ZipFile(BytesIO(payload)) as archive:
-            csv_name = archive.namelist()[0]
-            raw = archive.read(csv_name)
+        try:
+            with ZipFile(BytesIO(payload)) as archive:
+                csv_name = archive.namelist()[0]
+                raw = archive.read(csv_name)
+        except BadZipFile as exc:
+            raise ValueError(
+                f"NSE bhavcopy response for {trading_day:%Y-%m-%d} was not a zip archive"
+            ) from exc
 
         frame = pd.read_csv(StringIO(raw.decode("utf-8")))
         frame = frame.rename(

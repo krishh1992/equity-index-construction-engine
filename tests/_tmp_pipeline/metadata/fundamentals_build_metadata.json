@@ -1,0 +1,10 @@
+{
+  "source_dir": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_pipeline\\raw\\fundamentals",
+  "files": [
+    "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_pipeline\\raw\\fundamentals\\fundamentals_2024-12-31.csv"
+  ],
+  "skipped_files": {},
+  "rows": 2,
+  "output_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_pipeline\\processed\\fundamentals.csv",
+  "latest_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_pipeline\\processed\\fundamentals_latest.csv"
+}

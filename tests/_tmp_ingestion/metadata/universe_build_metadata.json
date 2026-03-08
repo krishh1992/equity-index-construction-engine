@@ -1,0 +1,10 @@
+{
+  "source_dir": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\raw\\universe",
+  "files": [
+    "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\raw\\universe\\current\\ind_nifty500list.csv",
+    "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\raw\\universe\\extracted\\2008-01\\nifty500_2008-01-31.csv"
+  ],
+  "skipped_files": {},
+  "rows": 2,
+  "output_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\processed\\universe.csv"
+}

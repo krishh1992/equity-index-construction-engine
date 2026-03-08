@@ -1,0 +1,12 @@
+{
+  "symbols": {
+    "RELIANCE": {
+      "candidate_count": 3,
+      "date_window": [
+        "2024-11-16",
+        "2025-03-31"
+      ]
+    }
+  },
+  "manifest_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_ingestion\\metadata\\fundamentals_ingest_manifest.csv"
+}

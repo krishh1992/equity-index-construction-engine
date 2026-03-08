@@ -1,0 +1,10 @@
+{
+  "start_date": "2008-01-01",
+  "end_date": "2008-01-10",
+  "rows": 16,
+  "symbols": 2,
+  "output_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_pipeline\\processed\\price.csv",
+  "business_days_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_pipeline\\processed\\business_days.csv",
+  "failed_downloads": [],
+  "failed_download_count": 0
+}
