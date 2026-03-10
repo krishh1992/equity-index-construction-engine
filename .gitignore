@@ -1,6 +1,9 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
+**/__pycache__/
 *.py[codz]
+*.pyc
+*.pyo
 *$py.class
 
 # C extensions
@@ -50,6 +53,7 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 cover/
+tests/_tmp*/
 
 # Translations
 *.mo
@@ -205,3 +209,12 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Project-generated data artifacts
+data/**
+*.csv
+
+# Tests: only keep Python source files trackable
+tests/**
+!tests/
+!tests/**/*.py
