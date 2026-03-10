@@ -1,3 +1,0 @@
-symbol,effective_date,roe,debt_to_equity,eps_growth_variability_5y,earnings_yield,book_to_price,sales_to_price,dividend_yield,promoter_pledge_pct,shares_outstanding,free_float_shares,source_file
-RELIANCE,2024-12-31,0.14,0.38,0.27,0.061,0.44,1.31,0.009,0.0,6766000000,3391000000,fundamentals_2024-12-31.csv
-TCS,2024-12-31,0.52,0.02,0.11,0.042,0.25,0.88,0.013,0.0,3750000000,1020000000,fundamentals_2024-12-31.csv

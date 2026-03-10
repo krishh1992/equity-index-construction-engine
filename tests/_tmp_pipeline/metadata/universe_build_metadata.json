@@ -1,9 +1,0 @@
-{
-  "source_dir": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_pipeline\\raw\\universe",
-  "files": [
-    "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_pipeline\\raw\\universe\\nifty500_2024-12-31.csv"
-  ],
-  "skipped_files": {},
-  "rows": 2,
-  "output_csv": "C:\\dev\\equity-index-construction-engine\\tests\\_tmp_pipeline\\processed\\universe.csv"
-}

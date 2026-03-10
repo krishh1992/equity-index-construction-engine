@@ -1,2 +1,0 @@
-symbol,effective_date,document_kind,source_type,url,announcement_date,source_title,api_source,discovery_status,notes
-RELIANCE,2024-12-31,financial_results,csv,https://www.nseindia.com/files/test_fundamentals.csv,,,,pending,"Auto-discover official NSE/NSE archive filing URLs, then ingest raw files."
